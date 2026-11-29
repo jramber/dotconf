@@ -87,7 +87,17 @@ vim.pack.add {
 require'focus'.setup {}
 require'nvim-autopairs'.setup {}
 require'ibl'.setup {}
-require'virt-column'.setup {}
+require'virt-column'.setup {
+  -- Highlight groups from kdtsk/jb.nvim
+            highlight = {
+                "General_Editor_Guides_VisualGuides",
+                "General_Editor_Guides_VisualGuides",
+                "General_Editor_Guides_HardWrapGuide",
+            },
+            char = "▕",
+            virtcolumn = "80,100,120",
+            exclude = { filetypes = { "netrw" } },
+}
 require'gitsigns'.setup {
     current_line_blame = true,
 }
