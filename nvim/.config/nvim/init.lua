@@ -133,6 +133,32 @@ require'nvim-treesitter'.install {
     'vimdoc',
 }
 
+require'nvim-navic'.setup {
+    depth_limit = 4,
+    highlight = true,
+    color_correction = "dynamic",
+    lsp = {
+        auto_attach = true,
+    },
+    format_text = function(text)
+        -- This is a workaround for the fact that `nixd` returns
+        -- `{anonymous}` as the name of Array kind
+        if text == "{anonymous}" then
+            return "{a}"
+        end
+        local len = #text
+        local goal_len = 30
+        if len <= goal_len then
+            return text
+        else
+            local middle_len = 2 -- Length of ".."
+            local left_len = math.floor((goal_len - middle_len) * 0.7)
+            local right_len = goal_len - middle_len - left_len
+            return text:sub(1, left_len) .. ".." .. text:sub(len - right_len + 1, len)
+        end
+    end,
+}
+
 require'lualine'.setup {
         options = {
             globalstatus = true, -- sets vim.o.laststatus to 3, making the status line global
@@ -167,13 +193,12 @@ require'lualine'.setup {
                     separator = " ›",
                 },
                 {
-                    "navic",
-                    color_correction = nil,
-                    navic_opts = {
-                        click = true,
-                        separator = " › ",
-                        highlight = true,
-                    },
+                    function()
+                        return require'nvim-navic'.get_location()
+                    end,
+                    cond = function()
+                        return require'nvim-navic'.is_available()
+                    end
                 },
             },
             lualine_x = {
@@ -219,9 +244,6 @@ require'lualine'.setup {
 vim.lsp.config('*', {
     capabilities = require('blink.cmp').get_lsp_capabilities(),
     root_markers = { '.git' },
-    on_attach = function(client, bufnr)
-        require'nvim-navic'.attach(client, bufnr)
-    end
 })
 
 vim.lsp.config['luals'] = {
@@ -238,9 +260,6 @@ vim.lsp.config['luals'] = {
         }
       }
     },
-    on_attach = function(client, bufnr)
-        require'nvim-navic'.attach(client, bufnr)
-    end
 }
 
 vim.lsp.config['biome'] = {
@@ -509,8 +528,6 @@ vim.lsp.config('rust-analyzer', {
     vim.api.nvim_buf_create_user_command(bufnr, 'LspCargoReload', function()
       reload_workspace(bufnr)
     end, { desc = 'Reload current cargo workspace' })
-
-    require'nvim-navic'.attach(client, bufnr)
   end,
 })
 vim.lsp.enable({'luals', 'ts_ls', 'marksman', 'pyright', 'rust_analyzer'})
