@@ -532,8 +532,6 @@ vim.lsp.config('rust-analyzer', {
 })
 vim.lsp.enable({'luals', 'ts_ls', 'marksman', 'pyright', 'rust_analyzer'})
 
--- TODO: keep cleaning
-require("luasnip.loaders.from_vscode").lazy_load()
 require'blink.cmp'.setup {
     snippets = { preset = "luasnip" },
     signature = { enabled = true },
