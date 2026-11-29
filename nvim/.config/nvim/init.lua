@@ -86,7 +86,11 @@ vim.pack.add {
 
 require'focus'.setup {}
 require'nvim-autopairs'.setup {}
-require'ibl'.setup {}
+require'ibl'.setup {
+    indent = { char = "▏", tab_char = "▏" },
+    -- disables underline
+    scope = { char = "▏", show_start = false, show_end = false },
+}
 require'virt-column'.setup {
   -- Highlight groups from kdtsk/jb.nvim
             highlight = {
