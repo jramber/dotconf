@@ -71,6 +71,11 @@ vim.pack.add {
     { src = "https://github.com/kylechui/nvim-surround" },
     -- Zen mode
     { src = 'https://github.com/svampkorg/zenfocus.nvim' },
+    { src = 'https://github.com/lukas-reineke/indent-blankline.nvim' },
+    { src = 'https://github.com/lukas-reineke/virt-column.nvim' },
+    { src = 'https://github.com/SmiteshP/nvim-navic' },
+    { src = 'https://github.com/nvim-lualine/lualine.nvim'},
+    { src = 'https://github.com/nvim-tree/nvim-web-devicons' },
 }
 
 --[[
@@ -80,9 +85,9 @@ vim.pack.add {
 ]]
 
 require'focus'.setup {}
-
 require'nvim-autopairs'.setup {}
-
+require'ibl'.setup {}
+require'virt-column'.setup {}
 require'gitsigns'.setup {
     current_line_blame = true,
 }
@@ -114,9 +119,95 @@ require'nvim-treesitter'.install {
     'vimdoc',
 }
 
+require'lualine'.setup {
+        options = {
+            globalstatus = true, -- sets vim.o.laststatus to 3, making the status line global
+            component_separators = { left = "", right = "" },
+            section_separators = { left = "", right = "" },
+            always_divide_middle = true,
+        },
+        sections = {
+            lualine_a = {}, -- Used this for project abbreviation
+            lualine_b = {}, -- Used this for project name
+            lualine_c = {
+                { "nav_bar", padding = { left = 1, right = 0 } },
+                {
+                    "filetype",
+                    padding = { left = 0, right = 0 },
+                    icon_only = true,
+                    fmt = function(filetype, _)
+                        -- forces to use the default filetype icon
+                        return filetype ~= "" and filetype or " "
+                    end,
+                },
+                { -- Provides file name
+                    "filename",
+                    path = 0,
+                    padding = { left = 0, right = 0 },
+                    file_status = true,
+                    newfile_status = true,
+                    symbols = { newfile = "[new]", unnamed = "[no name]" },
+                    color = function(_)
+                        return vim.b.custom_git_status_hl or "StatusLine"
+                    end,
+                    separator = " ›",
+                },
+                {
+                    "navic",
+                    color_correction = nil,
+                    navic_opts = {
+                        click = true,
+                        separator = " › ",
+                        highlight = true,
+                    },
+                },
+            },
+            lualine_x = {
+                {
+                    -- Shows currently running linters
+                    function()
+                        if pack.is_loaded("nvim-lint") then
+                            local linters = require("lint").get_running()
+                            linters = vim.tbl_map(function(linter)
+                                return " " .. linter
+                            end, linters)
+
+                            return #linters > 0 and table.concat(linters, " ") or ""
+                        end
+                        return ""
+                    end,
+                },
+            },
+            lualine_y = {
+                {
+                    "branch",
+                    icon = "󰘬",
+                    padding = { left = 1, right = 1 },
+                },
+                { "searchcount", padding = { left = 0, right = 1 } },
+                { "location", padding = { left = 0, right = 1 } },
+            },
+            lualine_z = {
+                { "mode" },
+            },
+        },
+        -- No sections in inactive status lines since we
+        inactive_sections = {
+            lualine_a = {},
+            lualine_b = {},
+            lualine_c = {},
+            lualine_x = {},
+            lualine_y = {},
+            lualine_z = {},
+        },
+}
+
 vim.lsp.config('*', {
     capabilities = require('blink.cmp').get_lsp_capabilities(),
-    root_markers = { '.git' }
+    root_markers = { '.git' },
+    on_attach = function(client, bufnr)
+        require'nvim-navic'.attach(client, bufnr)
+    end
 })
 
 vim.lsp.config['luals'] = {
@@ -132,7 +223,10 @@ vim.lsp.config['luals'] = {
             globals = { 'vim', 'require' }
         }
       }
-    }
+    },
+    on_attach = function(client, bufnr)
+        require'nvim-navic'.attach(client, bufnr)
+    end
 }
 
 vim.lsp.config['biome'] = {
@@ -397,10 +491,12 @@ vim.lsp.config('rust-analyzer', {
       init_params.initializationOptions = config.settings['rust-analyzer']
     end
   end,
-  on_attach = function(_, bufnr)
+  on_attach = function(client, bufnr)
     vim.api.nvim_buf_create_user_command(bufnr, 'LspCargoReload', function()
       reload_workspace(bufnr)
     end, { desc = 'Reload current cargo workspace' })
+
+    require'nvim-navic'.attach(client, bufnr)
   end,
 })
 vim.lsp.enable({'luals', 'ts_ls', 'marksman', 'pyright', 'rust_analyzer'})
