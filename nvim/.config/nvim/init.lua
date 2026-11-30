@@ -76,6 +76,7 @@ vim.pack.add {
     { src = 'https://github.com/SmiteshP/nvim-navic' },
     { src = 'https://github.com/nvim-lualine/lualine.nvim'},
     { src = 'https://github.com/nvim-tree/nvim-web-devicons' },
+    { src = 'https://github.com/sindrets/diffview.nvim' },
 }
 
 --[[
@@ -83,6 +84,8 @@ vim.pack.add {
         style = 'darker'
     }
 ]]
+
+require'diffview'.setup {}
 
 require'focus'.setup {}
 require'nvim-autopairs'.setup {}
@@ -257,7 +260,7 @@ vim.lsp.config['luals'] = {
         },
         diagnostics = {
             globals = { 'vim', 'require' }
-        }
+        },
       }
     },
 }
