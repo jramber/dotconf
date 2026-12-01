@@ -700,7 +700,7 @@ map('n', '<leader>dia', '<cmd>:lua vim.diagnostic.setqflist({ buffer = 0 })<CR>'
 -- Zen mode
 map('n', '<leader>Zf', ':Focus<CR>')
 map('v', '<leader>Zn', ":'<,'>Narrow<CR>")
-map('n', '<leader>fb', function() require'telescope'.extensions.file_browser.file_browser() end)
+map('n', '<leader>fb', function() require'telescope'.extensions.file_browser.file_browser({ hidden = true }) end)
 
 vim.cmd("set completeopt+=noselect")
 
