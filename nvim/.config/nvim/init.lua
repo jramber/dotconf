@@ -570,14 +570,13 @@ end
 build_fzf_native()
 require'telescope'.setup {
     defaults = {
-        border = false,
+        border = true,
     },
     build_step = function()
     end,
     pickers = {
         find_files = {
             theme = "ivy",
-            border = false
         },
         colorscheme = {
             enable_preview = true
@@ -672,7 +671,7 @@ vim.api.nvim_create_autocmd(
 
 local map = vim.keymap.set
 map('n', '<leader>ff', require'telescope.builtin'.find_files, { desc = 'Telescope find files' })
-map("n", "<leader>fg", function() live_multigrep(require'telescope.themes'.get_ivy { border = false }) end)
+map("n", "<leader>fg", function() live_multigrep(require'telescope.themes') end)
 map({ 'n', 'v' }, "<leader>tg", require'telescope.builtin'.grep_string)
 -- quickfix and location list naviagtion
 map("n", "<C-k>", "<cmd>cnext<CR>zz")
