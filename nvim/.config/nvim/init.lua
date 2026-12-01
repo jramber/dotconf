@@ -77,6 +77,7 @@ vim.pack.add {
     { src = 'https://github.com/nvim-lualine/lualine.nvim'},
     { src = 'https://github.com/nvim-tree/nvim-web-devicons' },
     { src = 'https://github.com/sindrets/diffview.nvim' },
+    { src = 'https://github.com/nvim-telescope/telescope-file-browser.nvim' },
 }
 
 --[[
@@ -583,10 +584,15 @@ require'telescope'.setup {
         }
     },
     extensions = {
-        fzf = {}
+        fzf = {},
+        file_browser = {
+            theme = "ivy",
+            hijack_netrw = true,
+        }
     }
 }
 require'telescope'.load_extension('fzf')
+require'telescope'.load_extension('file_browser')
 
 -- This functions is based on TJ's video: https://www.youtube.com/watch?v=xdXE1tOT-qg&list=PLep05UYkc6wTyBe7kPjQFWVXTlhKeQejM
 local pickers = require'telescope.pickers'
@@ -695,6 +701,7 @@ map('n', '<leader>dia', '<cmd>:lua vim.diagnostic.setqflist({ buffer = 0 })<CR>'
 -- Zen mode
 map('n', '<leader>Zf', ':Focus<CR>')
 map('v', '<leader>Zn', ":'<,'>Narrow<CR>")
+map('n', '<leader>fb', function() require'telescope'.extensions.file_browser.file_browser() end)
 
 vim.cmd("set completeopt+=noselect")
 
