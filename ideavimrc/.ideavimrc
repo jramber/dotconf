@@ -37,6 +37,21 @@ nmap <leader>d <Action>(ShowErrorDescription)
 nmap <leader>ds <Action>(FileStructurePopup)
 nmap <leader>dia <Action>(ActivateProblemsViewToolWindow)
 
+" ---- Toggle Project View ---------------------------------------------
+let g:project_view_open = 0
+
+function! ToggleProjectView()
+  if g:project_view_open
+    action HideActiveWindow
+    let g:project_view_open = 0
+  else
+    action SelectInProjectView
+    let g:project_view_open = 1
+  endif
+endfunction
+
+nnoremap <leader>fb :call ToggleProjectView()<CR>
+
 " ---- Search and files (Telescope) -------------------------------------
 nmap <leader>ff <Action>(GotoFile)
 " use the "File mask" box in place of your two-space glob filter
@@ -61,6 +76,9 @@ nmap <leader>h <Action>(SplitHorizontally)
 nnoremap <C-h> <C-w>h
 nnoremap <C-l> <C-w>l
 
+nnoremap <Leader>q <Action>(CloseContent)
+nnoremap <c-H> <Action>(HideActiveWindow)
+
 " ---- Files ------------------------------------------------------------
 nnoremap <leader>w :w<CR>
 nnoremap <leader>q :q<CR>
@@ -76,10 +94,41 @@ vmap <C-Down> <Action>(MoveLineDown)
 vmap <C-Up> <Action>(MoveLineUp)
 
 " ---- Zen mode ---------------------------------------------------------
-nmap <leader>Zf <Action>(ToggleZenMode)
+nmap <leader>zf <Action>(ToggleZenMode)
+nmap <leader>zd <Action>(ToggleDistractionFreeMode)
 
 " ---- Let Vim, not the IDE, handle these keys --------------------------
 sethandler <C-h> a:vim
 sethandler <C-j> a:vim
 sethandler <C-k> a:vim
 sethandler <C-l> a:vim
+
+" ---- Termianl ---------------------------------------------------------
+nnoremap <c-t> :action ActivateTerminalToolWindow<CR>
+nnoremap <leader>t :action Terminal.OpenInTerminal<CR>
+
+" ---- Fugitive-like :G command -----------------------------------------
+function! Fugitive(args)
+  if a:args ==# ""
+    action ActivateCommitToolWindow
+  elseif a:args ==# "add %"
+    action Git.Add
+  elseif a:args ==# "restore %"
+    action ChangesView.Revert
+  elseif a:args ==# "diff"
+    action Compare.SameVersion
+  elseif a:args ==# "blame"
+    action Annotate
+  elseif a:args ==# "log"
+    action ActivateVersionControlToolWindow
+  elseif a:args ==# "commit"
+    action CheckinProject
+  elseif a:args ==# "push"
+    action Vcs.Push
+  elseif a:args ==# "pull"
+    action Vcs.UpdateProject
+  else
+    echo "Unsupported :G " . a:args
+  endif
+endfunction
+command! -nargs=* G call Fugitive(<q-args>)
