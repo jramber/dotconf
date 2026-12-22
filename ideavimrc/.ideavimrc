@@ -1,0 +1,85 @@
+" ~/.ideavimrc  (translated from vim.lua)
+let mapleader = " "
+
+" ---- Options ----------------------------------------------------------
+set number
+set relativenumber
+set scrolloff=8
+set nohlsearch
+set incsearch
+" smart-case search, like live grep
+set ignorecase
+set smartcase
+set visualbell
+set noerrorbells
+" join lines using the IDE's language-aware logic
+set ideajoin
+
+" ---- Emulated plugins -------------------------------------------------
+" nvim-surround (ys, cs, ds)
+set surround
+" highlight on yank
+set highlightedyank
+let g:highlightedyank_highlight_duration = "200"
+" gc / gcc comments (built into Neovim)
+set commentary
+
+" ---- LSP-like navigation ----------------------------------------------
+nmap gd <Action>(GotoDeclaration)
+nmap gi <Action>(GotoImplementation)
+nmap gr <Action>(FindUsages)
+nmap <leader><space> <Action>(QuickJavaDoc)
+nmap <leader>D <Action>(GotoTypeDeclaration)
+nmap <leader>rn <Action>(RenameElement)
+nmap <leader>f <Action>(ReformatCode)
+vmap <leader>f <Action>(ReformatCode)
+nmap <leader>d <Action>(ShowErrorDescription)
+nmap <leader>ds <Action>(FileStructurePopup)
+nmap <leader>dia <Action>(ActivateProblemsViewToolWindow)
+
+" ---- Search and files (Telescope) -------------------------------------
+nmap <leader>ff <Action>(GotoFile)
+" use the "File mask" box in place of your two-space glob filter
+nmap <leader>fg <Action>(FindInPath)
+nmap <leader>tg <Action>(FindInPath)
+vmap <leader>tg <Action>(FindInPath)
+" file browser: reveal the current file in the Project view
+nmap <leader>fb <Action>(SelectInProjectView)
+
+" ---- Quickfix and location list ---------------------------------------
+" search results / usages
+nmap <C-k> <Action>(NextOccurence)zz
+nmap <C-j> <Action>(PreviousOccurence)zz
+" errors and warnings
+nmap <leader>k <Action>(GotoNextError)
+nmap <leader>j <Action>(GotoPreviousError)
+
+" ---- Windows ----------------------------------------------------------
+nmap <leader>v <Action>(SplitVertically)
+nmap <leader>h <Action>(SplitHorizontally)
+" left/right split movement (vim-tmux-navigator)
+nnoremap <C-h> <C-w>h
+nnoremap <C-l> <C-w>l
+
+" ---- Files ------------------------------------------------------------
+nnoremap <leader>w :w<CR>
+nnoremap <leader>q :q<CR>
+nnoremap <leader>so :source ~/.ideavimrc<CR>
+
+" ---- Clipboard --------------------------------------------------------
+nnoremap <leader>y "+y
+vnoremap <leader>y "+y
+nnoremap <leader>Y "+Y
+
+" ---- Move selected lines ----------------------------------------------
+vmap <C-Down> <Action>(MoveLineDown)
+vmap <C-Up> <Action>(MoveLineUp)
+
+" ---- Zen mode ---------------------------------------------------------
+nmap <leader>Zf <Action>(ToggleZenMode)
+
+" ---- Let Vim, not the IDE, handle these keys --------------------------
+sethandler <C-h> a:vim
+sethandler <C-j> a:vim
+sethandler <C-k> a:vim
+sethandler <C-l> a:vim
