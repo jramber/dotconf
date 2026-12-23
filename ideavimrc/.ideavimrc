@@ -90,7 +90,7 @@ sethandler <C-j> a:vim
 sethandler <C-k> a:vim
 sethandler <C-l> a:vim
 
-" ---- Termianl ---------------------------------------------------------
+" ---- Terminal ---------------------------------------------------------
 nnoremap <c-t> :action ActivateTerminalToolWindow<CR>
 nnoremap <leader>t :action Terminal.OpenInTerminal<CR>
 
@@ -114,6 +114,8 @@ function! Fugitive(args)
     action Vcs.Push
   elseif a:args ==# "pull"
     action Vcs.UpdateProject
+  elseif a:args =~# '^commit -m '
+    execute "!git " . a:args
   else
     echo "Unsupported :G " . a:args
   endif
