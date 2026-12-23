@@ -23,6 +23,8 @@ set highlightedyank
 let g:highlightedyank_highlight_duration = "200"
 " gc / gcc comments (built into Neovim)
 set commentary
+set ideamarks
+set signature
 
 " ---- LSP-like navigation ----------------------------------------------
 nmap gd <Action>(GotoDeclaration)
@@ -37,28 +39,12 @@ nmap <leader>d <Action>(ShowErrorDescription)
 nmap <leader>ds <Action>(FileStructurePopup)
 nmap <leader>dia <Action>(ActivateProblemsViewToolWindow)
 
-" ---- Toggle Project View ---------------------------------------------
-let g:project_view_open = 0
-
-function! ToggleProjectView()
-  if g:project_view_open
-    action HideActiveWindow
-    let g:project_view_open = 0
-  else
-    action SelectInProjectView
-    let g:project_view_open = 1
-  endif
-endfunction
-
-nnoremap <leader>fb :call ToggleProjectView()<CR>
-
 " ---- Search and files (Telescope) -------------------------------------
 nmap <leader>ff <Action>(GotoFile)
 " use the "File mask" box in place of your two-space glob filter
 nmap <leader>fg <Action>(FindInPath)
 nmap <leader>tg <Action>(FindInPath)
 vmap <leader>tg <Action>(FindInPath)
-" file browser: reveal the current file in the Project view
 nmap <leader>fb <Action>(SelectInProjectView)
 
 " ---- Quickfix and location list ---------------------------------------
@@ -77,7 +63,8 @@ nnoremap <C-h> <C-w>h
 nnoremap <C-l> <C-w>l
 
 nnoremap <Leader>q <Action>(CloseContent)
-nnoremap <c-H> <Action>(HideActiveWindow)
+" ---- Default Close Active Tool Window
+" nmap <s-Esc> <Action>(CloseActiveWindow)
 
 " ---- Files ------------------------------------------------------------
 nnoremap <leader>w :w<CR>
@@ -132,3 +119,15 @@ function! Fugitive(args)
   endif
 endfunction
 command! -nargs=* G call Fugitive(<q-args>)
+
+" ---- Problems ---------------------------------------------------------
+nmap <leader>p <Action>(ActivateProblemsViewToolWindow)
+
+" ---- Recent Files like Harpoon ----------------------------------------
+nmap <c-e> <Action>(RecentChangedFiles)
+
+" ---- Bookmarks --------------------------------------------------------
+for c in ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+  execute "nmap m" . c . " <Action>(ToggleBookmark" . c . ")"
+  execute "nmap '" . c . " <Action>(GotoBookmark" . c . ")"
+endfor
